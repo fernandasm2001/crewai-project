@@ -1,0 +1,74 @@
+---
+schedule_management:
+  description: Monitor Google Sheets for user schedules and trigger newsletter generation
+    when it's time to send. Check each user's scheduled_time, frequency settings,
+    and last_sent timestamp to determine if a newsletter should be generated.
+  expected_output: A list of users who need newsletters generated based on their schedule
+    preferences, including user_id, scheduled timing, and specific preferences for
+    personalized newsletter creation.
+  agent: schedule_monitor
+user_profile_onboarding:
+  description: 'Conduct conversational onboarding to collect user preferences and
+    save to Google Sheets. Create or update the user''s row with columns: user_id,
+    interests, avoid, tone, density_level, frequency, scheduled_time, last_sent, feedback_log.'
+  expected_output: A user profile saved to Google Sheets with structured data containing
+    user_id, interests array (comma-separated), avoid topics, tone preference, density_level,
+    frequency, scheduled_time, and empty feedback_log.
+  agent: profile_manager
+  context:
+  - schedule_management
+collect_relevant_news_content:
+  description: Search for recent news articles based on user interests from the profile.
+    Use the interests array to perform targeted news searches and gather a diverse
+    collection of high-quality articles from credible sources.
+  expected_output: A comprehensive collection of news articles with titles, summaries,
+    URLs, publication dates, and source information, organized by topic and relevance
+    to user interests.
+  agent: content_collector
+  context:
+  - user_profile_onboarding
+score_and_rank_articles:
+  description: Fetch user profile from Google Sheets and analyze each collected article.
+    Assign relevance scores from 0-10 based on user profile alignment including interests
+    match, tone compatibility, avoid list filtering, and content quality.
+  expected_output: A ranked list of articles with individual scores (0-10), relevance
+    explanations, and filtering rationale. Top-scoring articles should be clearly
+    identified for newsletter inclusion, personalized to the user's Google Sheets
+    profile.
+  agent: content_scorer
+  context:
+  - user_profile_onboarding
+  - collect_relevant_news_content
+generate_personalized_newsletter:
+  description: Create an engaging newsletter in markdown format using the top-scoring
+    articles. Adapt the writing style to match user's preferred tone and density level.
+    Structure the newsletter with clear sections, compelling headlines, and proper
+    formatting.
+  expected_output: A complete newsletter in markdown format, personalized to user
+    preferences, featuring the highest-scoring articles with engaging summaries, source
+    links, and a cohesive narrative flow.
+  agent: newsletter_writer
+  context:
+  - user_profile_onboarding
+  - score_and_rank_articles
+collect_user_feedback:
+  description: Present the generated newsletter to the user and collect detailed feedback
+    on content quality, relevance, tone appropriateness, and overall satisfaction.
+    Gather specific insights on which articles were most/least valuable.
+  expected_output: Structured feedback data including ratings, specific comments on
+    articles, tone preferences, and suggestions for improvement, formatted for profile
+    integration.
+  agent: feedback_analyst
+  context:
+  - generate_personalized_newsletter
+update_user_profile:
+  description: Analyze collected feedback and update the user's row in Google Sheets.
+    Update the feedback_log column with new insights, adjust interests/avoid lists,
+    and refine tone preferences based on user feedback.
+  expected_output: An updated Google Sheets user row with refined preferences, updated
+    feedback_log, and improved user profile data for future newsletter personalization
+    and continuous learning.
+  agent: profile_manager
+  context:
+  - collect_user_feedback
+  - user_profile_onboarding

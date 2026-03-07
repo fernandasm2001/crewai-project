@@ -1,0 +1,33 @@
+---
+interview_task:
+  description: >
+    Conduct a conversational interview to collect user preferences for their
+    personalized newsletter subscription. Gather through natural conversation:
+    - Full name
+    - Email address
+    - Topics of interest (e.g., AI, Technology, Finance, Health)
+    - Topics to avoid
+    - Preferred writing tone: professional, casual, technical, or inspiring
+    - Content density: brief (5 articles), detailed (8 articles), or comprehensive (12 articles)
+    - Delivery frequency: daily, twice_weekly, weekly, biweekly, or monthly
+    - Preferred delivery time and timezone (e.g., "09:00 America/Sao_Paulo")
+
+    Ask one question at a time. When all information is collected and confirmed,
+    output the complete profile as a JSON block:
+
+    ```json
+    {
+      "user_name": "...",
+      "user_email": "...",
+      "interests": "AI, Technology, Finance",
+      "avoid": "politics, sports",
+      "tone": "professional",
+      "density_level": "detailed",
+      "frequency": "weekly",
+      "scheduled_time": "09:00 America/Sao_Paulo"
+    }
+    ```
+  expected_output: >
+    A complete user profile as a JSON block containing all required fields:
+    user_name, user_email, interests, avoid, tone, density_level, frequency, scheduled_time.
+  agent: interview_agent

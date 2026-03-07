@@ -1,0 +1,33 @@
+---
+create_newsletter_schedule:
+  description: >
+    Create a recurring Google Calendar event for the newsletter delivery based on
+    the user profile: {user_profile}
+
+    Event configuration:
+    - Summary: "Newsletter - {user_name}"
+    - Calendar ID: primary
+    - Attendees: [{user_email}]
+    - Duration: 30 minutes
+    - Start time: based on {scheduled_time} (use today's date as the first occurrence,
+      convert timezone accordingly to RFC3339 format)
+    - Recurrence rule based on {frequency}:
+        * daily        -> RRULE:FREQ=DAILY
+        * twice_weekly -> RRULE:FREQ=WEEKLY;BYDAY=MO,TH
+        * weekly       -> RRULE:FREQ=WEEKLY;BYDAY=MO
+        * biweekly     -> RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO
+        * monthly      -> RRULE:FREQ=MONTHLY;BYDAY=1MO
+    - Description (MUST use this exact format, do not modify the structure):
+        NEWSLETTER_CONFIG
+        interests={interests}
+        tone={tone}
+        depth={density_level}
+        email={user_email}
+        avoid={avoid}
+
+    Create the event with all fields above. Ensure the attendee receives calendar
+    notifications for each newsletter delivery.
+  expected_output: >
+    Confirmation that the Google Calendar event was created successfully with the
+    event ID, recurrence rule applied, and the full event description.
+  agent: calendar_manager

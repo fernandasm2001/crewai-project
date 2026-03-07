@@ -1,0 +1,76 @@
+---
+collect_news:
+  description: >
+    Search for recent news articles based on these interests: {interests}.
+    Perform targeted searches for each topic and gather 15-20 high-quality
+    articles from credible sources published in the last 7 days.
+    For each article collect: title, 2-3 sentence summary, URL, publication date, source name.
+  expected_output: >
+    A structured list of 15-20 news articles organized by topic, each with:
+    title, summary, URL, publication date, and source name.
+  agent: content_collector
+
+rank_articles:
+  description: >
+    Analyze and score each article from the collected list. Score 0-10 based on:
+    - Relevance to interests: {interests} (40%)
+    - Tone match with "{tone}" preference (30%)
+    - Content quality and source credibility (30%)
+
+    Filter out articles related to avoid topics: {avoid}.
+
+    Select top articles based on depth setting "{depth}":
+    - brief: top 5 articles
+    - detailed: top 8 articles
+    - comprehensive: top 12 articles
+  expected_output: >
+    A ranked list of selected articles with scores and brief relevance explanations.
+    Each article clearly marked for newsletter inclusion.
+  agent: content_scorer
+  context:
+    - collect_news
+
+write_newsletter:
+  description: >
+    Create an engaging newsletter in markdown format using the top-ranked articles.
+
+    User preferences:
+    - Tone: {tone}
+    - Depth: {depth}
+    - Interests: {interests}
+
+    Newsletter structure:
+    1. Header with current date
+    2. Brief intro paragraph (2-3 sentences, personalized to the interests)
+    3. Articles section - for each article:
+       - Compelling headline (## heading)
+       - 2-4 paragraph summary adapting the writing to match the tone
+       - Source and link at the bottom
+    4. Brief closing note
+
+    Make it feel personal, valuable, and well-curated.
+  expected_output: >
+    A complete newsletter in markdown format, personalized to user preferences,
+    featuring the top-ranked articles with engaging summaries and source links.
+  agent: newsletter_writer
+  context:
+    - rank_articles
+
+send_newsletter_email:
+  description: >
+    Send the finalized newsletter to the user via Gmail.
+
+    Recipient: {user_email}
+    Subject: "Your Personalized Newsletter - {interests}"
+
+    Use the complete newsletter content from the write_newsletter task as the email body.
+    Send using gmail/send_email with:
+    - to: {user_email}
+    - subject: "Your Personalized Newsletter - {interests}"
+    - body: the full newsletter markdown content
+  expected_output: >
+    Confirmation that the newsletter email was sent successfully to {user_email},
+    including the message ID returned by Gmail.
+  agent: newsletter_sender
+  context:
+    - write_newsletter
